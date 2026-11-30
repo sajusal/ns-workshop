@@ -171,11 +171,11 @@ Replace X in loopback IP with your router number.
 /configure router "Base" interface "my-loopback" ipv4 primary address 22.X.22.X prefix-length 32
 /configure router "Base" interface "my-loopback" loopback
 
-/configure { policy-options community "COM-TR" member "65535:100" }
-/configure { policy-options prefix-list "loopbacks" prefix 22.X.22.X/32 type exact }
+/configure policy-options community "COM-TR" member "65535:100"
+/configure policy-options prefix-list "loopbacks" prefix 22.X.22.X/32 type exact
 
 /configure policy-options policy-statement "policy-tr" entry-type named
-/configure { policy-options policy-statement "policy-tr" insert named-entry "CUST A" beginning }
+/configure policy-options policy-statement "policy-tr" insert named-entry "CUST A" beginning
 /configure policy-options policy-statement "policy-tr" named-entry "CUST A" from prefix-list ["loopbacks"]
 /configure policy-options policy-statement "policy-tr" named-entry "CUST A" from protocol name [direct]
 /configure policy-options policy-statement "policy-tr" named-entry "CUST A" action action-type accept
