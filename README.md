@@ -774,7 +774,7 @@ Compare and commit
 
 ## QoS
 
-## QoS - Classification
+### QoS - Classification
 
 At Service Ingress, Classification is configured in a `sap-ingress` policy.
 
@@ -861,7 +861,7 @@ show service id "ns-vprn-1" sap "1/1/c6/1:30" stats
 Now the counters for Ingress Queue 2 should be incrementing as DSCP `CS1` is mapped to Queue 2.
 
 
-## QoS - Scheduling
+### QoS - Scheduling
 
 The example shows a simple port-based scheduler that can be applied to schedule traffic out of a network facing port. SR OS also supports Hierarchical schedulers and Slope policies.
 
@@ -887,7 +887,7 @@ The port based scheduler policy is applied to the physical port.
 
 Compare and commit
 
-## Qos - Remarking
+### Qos - Remarking
 
 At Service Egress, remarking is configured in the `sap-egress` policy.
 
