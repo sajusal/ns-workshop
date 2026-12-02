@@ -720,5 +720,48 @@ ssh 192.168.1.0
 
 ### Data plane protection
 
+Configure IP filter
+
+```bash
+/configure { filter match-list ip-prefix-list "Cust-IP" prefix 172.31.0.0/16 }
+/configure filter ip-filter "Cust-ACL-ingress" filter-id 55
+/configure filter ip-filter "Cust-ACL-ingress" entry 10 match protocol icmp
+/configure filter ip-filter "Cust-ACL-ingress" entry 10 match dst-ip ip-prefix-list ["Cust-IP"]
+/configure filter ip-filter "Cust-ACL-ingress" entry 10 action accept
+```
+
+Apply the IP filter to the IP-VPN ingress interface
+
+```bash
+/configure service vprn "ns-vprn-1" interface "to-ca" sap 1/1/c6/1:30 ingress filter ip "Cust-ACL-ingress"
+```
+
+Compare and commit
+
+Login to the A side client using:
+
+ssh root@clientname
+Password is `password`
+
+Ping remote side
+
+```bash
+ping 172.31.X.10
+```
+Keep the ping running and check the IP filter stats.
+
+```bash
+show filter ip "Cust-ACL-ingress" entry 10 | match Matches
+```
+
+Change the filter action to drop
+
+```bash
+/configure filter ip-filter "Cust-ACL-ingress" entry 10 action drop
+```
+
+Compare and commit
+
+The ping should stop working now.
 
 
