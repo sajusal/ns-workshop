@@ -487,9 +487,9 @@ Replace X in the config with your Router number
 
 ```bash
 /configure service vpls "ns-vpls-1" admin-state enable
-/configure service vpls "ns-vpls-1" service-id X0X
+/configure service vpls "ns-vpls-1" service-id 10X
 /configure service vpls "ns-vpls-1" customer "1"
-/configure service vpls "ns-vpls-1" spoke-sdp X:X0X
+/configure service vpls "ns-vpls-1" spoke-sdp X:10X
 /configure service vpls "ns-vpls-1" sap 1/1/c6/1:10
 ```
 
@@ -503,19 +503,19 @@ show service id X0X base
 
 Login to the A side client using:
 
-ssh root@hostname
+ssh root@clientname
 Password is `password`
 
 Ping remote side
 
 ```bash
-ping -c 3 172.20.1.20
+ping -c 3 172.10.X.20
 ```
 
 Verify the MAC table for the VPLS:
 
 ```bash
-show service id X0X fdb detail
+show service id 10X fdb detail
 ```
 
 ## Configuring EVPN-VPLS
@@ -525,5 +525,58 @@ Verify BGP is advertising EVPN SAFI
 ```bash
 show router bgp summary
 ```
+
+### Configure EVPN-VPLS
+
+Replace X in the config with your Router number
+
+```bash
+/configure service vpls "ns-evpn-vpls-1" admin-state enable
+/configure service vpls "ns-evpn-vpls-1" service-id 11X
+/configure service vpls "ns-evpn-vpls-1" customer "1"
+/configure service vpls "ns-evpn-vpls-1" bgp 1 route-distinguisher "64500:11X"
+/configure service vpls "ns-evpn-vpls-1" bgp 1 route-target export "target:64500:11X"
+/configure service vpls "ns-evpn-vpls-1" bgp 1 route-target import "target:64500:11X"
+/configure service vpls "ns-evpn-vpls-1" bgp-evpn evi 11X
+/configure service vpls "ns-evpn-vpls-1" bgp-evpn mpls 1 admin-state enable
+/configure service vpls "ns-evpn-vpls-1" bgp-evpn mpls 1 auto-bind-tunnel resolution filter
+/configure service vpls "ns-evpn-vpls-1" bgp-evpn mpls 1 auto-bind-tunnel resolution-filter sr-isis true
+/configure service vpls "ns-evpn-vpls-1" sap 1/1/c6/1:20 { }
+```
+
+### Verify EVPN-VPLS status
+
+```bash
+show service id 11X base
+```
+
+Check EVPN Type 3 route
+
+```base
+show router bgp routes evpn incl-mcast
+```
+
+### Ping between clients
+
+Login to the A side client using:
+
+ssh root@clientname
+Password is `password`
+
+Ping remote side
+
+```bash
+ping -c 3 172.20.X.20
+```
+
+Verify EVPN Type 2 route on your router:
+
+```bash
+show router bgp routes evpn mac
+```
+
+## Configuring IP-VPN
+
+
 
 
