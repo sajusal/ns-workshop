@@ -467,10 +467,7 @@ Replace X in SDP ID with your Router number
 ```bash
 /configure router "Base" ldp admin-state enable
 /configure router "Base" ldp interface-parameters interface "to-pe" ipv4 admin-state enable
-/configure service sdp X admin-state enable
-/configure service sdp X delivery-type mpls
-/configure service sdp X sr-isis true
-/configure service sdp X far-end ip-address 100.100.100.100
+/configure service sdp X admin-state enable delivery-type mpls sr-isis true far-end ip-address 100.100.100.100
 ```
 
 Check SDP status:
@@ -515,4 +512,13 @@ Verify the MAC table for the VPLS:
 ```bash
 show service id X0X fdb detail
 ```
+
+## Configuring EVPN-VPLS
+
+Verify BGP is advertising EVPN SAFI
+
+```bash
+show router bgp summary
+```
+
 
