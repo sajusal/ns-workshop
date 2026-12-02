@@ -441,3 +441,78 @@ Enable the neighbor and verify the gNMI messages.
 ```
 
 Commit
+
+## Configuring VPLS
+
+### Configure client facing port
+
+```bash
+/configure port 1/1/c6 admin-state enable
+/configure port 1/1/c6 connector breakout c1-100g
+/configure port 1/1/c6/1 admin-state enable
+/configure port 1/1/c6/1 ethernet mode access
+/configure port 1/1/c6/1 ethernet encap-type dot1q
+```
+
+Check port status:
+
+```bash
+show port
+```
+
+### Configure SDP
+
+Replace X in SDP ID with your Router number
+
+```bash
+/configure router "Base" ldp admin-state enable
+/configure router "Base" ldp interface-parameters interface "to-pe" ipv4 admin-state enable
+/configure service sdp X admin-state enable
+/configure service sdp X delivery-type mpls
+/configure service sdp X sr-isis true
+/configure service sdp X far-end ip-address 100.100.100.100
+```
+
+Check SDP status:
+
+```bash
+show service sdp
+```
+
+### Configure VPLS
+
+Replace X in the config with your Router number
+
+```bash
+/configure service vpls "ns-vpls-1" admin-state enable
+/configure service vpls "ns-vpls-1" service-id X0X
+/configure service vpls "ns-vpls-1" customer "1"
+/configure service vpls "ns-vpls-1" spoke-sdp X:X0X
+/configure service vpls "ns-vpls-1" sap 1/1/c6/1:10
+```
+
+Check VPLS status:
+
+```bash
+show service id X0X base
+```
+
+### Ping between clients
+
+Login to the A side client using:
+
+ssh root@hostname
+Password is `password`
+
+Ping remote side
+
+```bash
+ping -c 3 172.20.1.20
+```
+
+Verify the MAC table for the VPLS:
+
+```bash
+show service id X0X fdb detail
+```
+
