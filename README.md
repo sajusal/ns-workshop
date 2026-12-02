@@ -577,6 +577,56 @@ show router bgp routes evpn mac
 
 ## Configuring IP-VPN
 
+Verify BGP is advertising VPN-IPv4 SAFI
+
+```bash
+show router bgp summary
+```
+
+### Configure IP-VPN
+
+Replace X in the config with your Router number
+
+```bash
+/configure service vprn "ns-vprn-1" admin-state enable
+/configure service vprn "ns-vprn-1" service-id 12X
+/configure service vprn "ns-vprn-1" customer "1"
+/configure service vprn "ns-vprn-1" autonomous-system 645X
+/configure service vprn "ns-vprn-1" bgp-ipvpn mpls admin-state enable
+/configure service vprn "ns-vprn-1" bgp-ipvpn mpls route-distinguisher "X.X.X.X:645X"
+/configure service vprn "ns-vprn-1" bgp-ipvpn mpls vrf-target import-community "target:645X:12X"
+/configure service vprn "ns-vprn-1" bgp-ipvpn mpls vrf-target export-community "target:645X:12X"
+/configure service vprn "ns-vprn-1" bgp-ipvpn mpls auto-bind-tunnel resolution filter
+/configure service vprn "ns-vprn-1" bgp-ipvpn mpls auto-bind-tunnel resolution-filter sr-isis true
+/configure service vprn "ns-vprn-1" interface "to-ca" ipv4 primary address 172.30.X.1
+/configure service vprn "ns-vprn-1" interface "to-ca" ipv4 primary prefix-length 24
+/configure service vprn "ns-vprn-1" interface "to-ca" { sap 1/1/c6/1:30 }
+```
+
+Verify IP-VPN service status
+
+```bash
+show service id 12X base
+```
+
+Check VPN-IPv4 routes
+
+```bash
+show router bgp routes vpn-ipv4
+```
+
+### Ping between clients
+
+Login to the A side client using:
+
+ssh root@clientname
+Password is `password`
+
+Ping remote side
+
+```bash
+ping -c 3 172.31.X.10
+```
 
 
 
