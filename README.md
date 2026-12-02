@@ -23,6 +23,9 @@ Below is a reference table with some commonly used commands for CLI navigation.
 | Exit candidate mode | `exit` |
 | Exit from router | `logout` |
 
+<details>
+<summary>Day 2 section - Ports, ISIS, BGP, SR-MPLS </summary>
+
 ## Configure Ports
 
 ```bash
@@ -441,6 +444,8 @@ Enable the neighbor and verify the gNMI messages.
 ```
 
 Commit
+
+</details>
 
 ## Configuring VPLS
 
