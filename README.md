@@ -459,6 +459,8 @@ Commit
 /configure port 1/1/c6/1 ethernet encap-type dot1q
 ```
 
+Compare and commit
+
 Check port status:
 
 ```bash
@@ -474,6 +476,8 @@ Replace X in SDP ID with your Router number
 /configure router "Base" ldp interface-parameters interface "to-pe" ipv4 admin-state enable
 /configure service sdp X admin-state enable delivery-type mpls sr-isis true far-end ip-address 100.100.100.100
 ```
+
+Compare and commit
 
 Check SDP status:
 
@@ -492,6 +496,8 @@ Replace X in the config with your Router number
 /configure service vpls "ns-vpls-1" spoke-sdp X:10X
 /configure service vpls "ns-vpls-1" sap 1/1/c6/1:10
 ```
+
+Compare and commit
 
 Check VPLS status:
 
@@ -544,7 +550,9 @@ Replace X in the config with your Router number
 /configure service vpls "ns-evpn-vpls-1" sap 1/1/c6/1:20 { }
 ```
 
-### Verify EVPN-VPLS status
+Compare and commit
+
+Verify EVPN-VPLS status
 
 ```bash
 show service id 11X base
@@ -603,6 +611,8 @@ Replace X in the config with your Router number
 /configure service vprn "ns-vprn-1" interface "to-ca" { sap 1/1/c6/1:30 }
 ```
 
+Compare and commit
+
 Verify IP-VPN service status
 
 ```bash
@@ -627,6 +637,88 @@ Ping remote side
 ```bash
 ping -c 3 172.31.X.10
 ```
+
+## General Service show commands
+
+To view list of all services:
+
+```
+show service service-using
+```
+
+To view list of all SAPs:
+
+```
+show service sap-using
+```
+
+To view list of SDPs and their status;
+
+```
+show service sdp
+```
+
+To view list of SDPs binded to a service:
+
+```
+show service sdp-using
+```
+
+To view status of a service:
+
+```
+show service id "ns-vpls-1" base
+```
+
+To view details of a service:
+
+```
+show service id "ns-vpls-1" all
+```
+
+To view service SAP stats:
+
+```
+show service id "ns-vpls-1" sap "1/1/c6/1:10" stats
+```
+
+## ACL
+
+### Control plane protection
+
+Login to the `PE` router and SSH to your router using the interface IP.
+
+Replace X with your Router number
+
+```bash
+ssh 192.168.1.0
+```
+
+SSH will be successful.
+
+Now login to your router and create the below CPM filter policy to block SSH coming from interface IP.
+
+```bash
+/configure filter match-list ip-prefix-list "Interface-IP" prefix 192.168.0.0/16
+/configure system security cpm-filter default-action accept
+/configure system security cpm-filter ip-filter admin-state enable
+/configure system security cpm-filter ip-filter entry 10 match protocol tcp
+/configure system security cpm-filter ip-filter entry 10 match dst-ip ip-prefix-list ["Interface-IP"]
+/configure system security cpm-filter ip-filter entry 10 match dst-port eq 22
+/configure system security cpm-filter ip-filter entry 10 action drop
+```
+
+Compare and commit
+
+Now from the `PE` router try to SSH again to your router using the Interface IP. SSH should be blocked now.
+
+Replace X with your Router number
+
+```bash
+ssh 192.168.1.0
+```
+
+### Data plane protection
 
 
 
