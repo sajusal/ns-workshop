@@ -764,4 +764,146 @@ Compare and commit
 
 The ping should stop working now.
 
+Change the policy to accept before proceeding to next section.
 
+```bash
+/configure filter ip-filter "Cust-ACL-ingress" entry 10 action accept
+```
+
+Compare and commit
+
+## QoS
+
+## QoS - Classification
+
+At Service Ingress, Classification is configured in a `sap-ingress` policy.
+
+```
+/configure qos sap-ingress "CE-ingress-QoS" dscp cs1 fc "af"
+```
+
+The `sap-ingress` policy is applied to the service SAP.
+
+```
+/configure service vprn "ns-vprn-1" interface "to-ca" sap 1/1/c6/1:30 ingress qos sap-ingress policy-name "CE-ingress-QoS"
+```
+
+Compare and commit
+
+### QoS - Queuing
+
+At Service Ingress, Queuing is configured in a `sap-ingress` policy.
+
+```bash
+/configure qos sap-ingress "CE-ingress-QoS" policy-id 11
+/configure qos sap-ingress "CE-ingress-QoS" queue 2 rate pir 100
+/configure qos sap-ingress "CE-ingress-QoS" queue 2 rate cir 100
+/configure qos sap-ingress "CE-ingress-QoS" fc "af" queue 2
+/configure qos sap-ingress "CE-ingress-QoS" fc "af" profile in
+```
+
+At Service Egress, Queuing is configured in a `sap-egress` policy.
+
+```bash
+/configure qos sap-egress "CE-egress-QoS" policy-id 12
+/configure qos sap-egress "CE-egress-QoS" queue 3 rate pir 100
+/configure qos sap-egress "CE-egress-QoS" queue 3 rate cir 100
+/configure qos sap-egress "CE-egress-QoS" fc be queue 3
+```
+
+Compare and commit
+
+Both `sap-ingress` and `sap-egress` policies are applied under the service SAP.
+
+```
+/configure service vprn "ns-vprn-1" interface "to-ca" sap 1/1/c6/1:30 ingress qos sap-ingress policy-name "CE-ingress-QoS"
+/configure service vprn "ns-vprn-1" interface "to-ca" sap 1/1/c6/1:30 egress qos sap-egress policy-name "CE-egress-QoS"
+```
+
+Check if classification is working using a ping test from the client.
+
+Login to the A side client using:
+
+ssh root@clientname
+Password is `password`
+
+Ping remote side
+
+```bash
+ping 172.31.X.10
+```
+Keep the ping running and check the service SAP stats.
+
+```bash
+show service id "ns-vprn-1" sap "1/1/c6/1:30" stats
+```
+
+The counters for `Ingress Queue 1` should be incrementing as DSCP value is `CS0`.
+
+Stop the ping and clear the counters.
+
+```bash
+clear service statistics sap "1/1/c6/1:30" all
+```
+
+Now, let's do a ping with DSCP value of `CS1` to match our ingress classification policy.
+
+```bash
+ping -Q 34 172.31.1.10
+```
+
+Keep the ping running and check the service SAP stats.
+
+```bash
+show service id "ns-vprn-1" sap "1/1/c6/1:30" stats
+```
+
+Now the counters for Ingress Queue 2 should be incrementing as DSCP `CS1` is mapped to Queue 2.
+
+
+## QoS - Scheduling
+
+The example shows a simple port-based scheduler that can be applied to schedule traffic out of a network facing port. SR OS also supports Hierarchical schedulers and Slope policies.
+
+Similar policies can also be applied under a `sap-egress` policy to schedule multiple traffic types at Service egress.
+
+```bash
+/configure qos port-scheduler-policy "simple-scheduler" max-rate 100000000
+/configure qos port-scheduler-policy "simple-scheduler" level 1 rate pir 90
+/configure qos port-scheduler-policy "simple-scheduler" level 1 rate cir 10
+/configure qos port-scheduler-policy "simple-scheduler" level 6 rate pir max
+/configure qos port-scheduler-policy "simple-scheduler" level 6 rate cir max
+/configure qos port-scheduler-policy "simple-scheduler" level 7 rate pir max
+/configure qos port-scheduler-policy "simple-scheduler" level 7 rate cir max
+/configure qos port-scheduler-policy "simple-scheduler" level 8 rate pir max
+/configure qos port-scheduler-policy "simple-scheduler" level 8 rate cir max
+```
+
+The port based scheduler policy is applied to the physical port.
+
+```
+/configure port 1/1/c6/1 ethernet egress port-scheduler-policy policy-name "simple-scheduler"
+```
+
+Compare and commit
+
+## Qos - Remarking
+
+At Service Egress, remarking is configured in the `sap-egress` policy.
+
+```bash
+/configure qos sap-egress "CE-egress-QoS" fc be dscp in-profile cs4
+/configure qos sap-egress "CE-egress-QoS" fc be dscp out-profile cs4
+/configure qos sap-egress "CE-egress-QoS" fc af dscp in-profile cs4
+/configure qos sap-egress "CE-egress-QoS" fc af dscp out-profile cs4
+```
+
+The `sap-egress` policy is applied under the service SAP context.
+
+```bash
+/configure service vprn "ns-vprn-1" interface "to-ca" sap 1/1/c6/1:30 egress qos sap-egress policy-name "CE-egress-QoS"
+```
+
+Compare and commit
+
+The ICMP ping responses coming in on the A side client should now have DSCP value of `CS4`.
