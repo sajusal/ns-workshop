@@ -2,7 +2,7 @@
 
 ## Topology
 
-![image](topo.png)
+![image](day3-topo.png)
 
 ## MD-CLI Command Reference
 
@@ -22,6 +22,9 @@ Below is a reference table with some commonly used commands for CLI navigation.
 | Find a command | `tree flat detail \| match <keyword>` |
 | Exit candidate mode | `exit` |
 | Exit from router | `logout` |
+
+<details>
+<summary>Day 2 section - Ports, ISIS, BGP, SR-MPLS </summary>
 
 ## Configure Ports
 
@@ -441,3 +444,496 @@ Enable the neighbor and verify the gNMI messages.
 ```
 
 Commit
+
+</details>
+
+## Pre-Checks
+
+Before starting to configure services, check the following.
+
+Verify ISIS adjacency is UP:
+
+```bash
+show router isis adjacency
+```
+
+Verify BGP session is UP for EVPN and VPN-IPv4 SAFI
+
+```bash
+show router bgp summary
+```
+
+Verify SR-ISIS tunnels are UP
+
+```bash
+show router tunnel-table
+```
+
+## Configuring VPLS
+
+### Configure client facing port
+
+```bash
+/configure port 1/1/c6 admin-state enable
+/configure port 1/1/c6 connector breakout c1-100g
+/configure port 1/1/c6/1 admin-state enable
+/configure port 1/1/c6/1 ethernet mode access
+/configure port 1/1/c6/1 ethernet encap-type dot1q
+```
+
+Compare and commit
+
+Check port status:
+
+```bash
+show port
+```
+
+### Configure SDP
+
+Replace X in SDP ID with your Router number
+
+```bash
+/configure router "Base" ldp admin-state enable
+/configure router "Base" ldp interface-parameters interface "to-pe" ipv4 admin-state enable
+/configure service sdp X admin-state enable delivery-type mpls sr-isis true far-end ip-address 100.100.100.100
+```
+
+Compare and commit
+
+Check SDP status:
+
+```bash
+show service sdp
+```
+
+### Configure VPLS
+
+Replace X in the config with your Router number
+
+```bash
+/configure service vpls "ns-vpls-1" admin-state enable
+/configure service vpls "ns-vpls-1" service-id 10X
+/configure service vpls "ns-vpls-1" customer "1"
+/configure service vpls "ns-vpls-1" spoke-sdp X:10X
+/configure service vpls "ns-vpls-1" sap 1/1/c6/1:10
+```
+
+Compare and commit
+
+Check VPLS status:
+
+```bash
+show service id 10X base
+```
+
+### Ping between clients
+
+Login to the A side client using:
+
+ssh root@clientname
+Password is `password`
+
+Ping remote side
+
+```bash
+ping -c 3 172.10.X.20
+```
+
+Verify the MAC table for the VPLS:
+
+```bash
+show service id 10X fdb detail
+```
+
+## Configuring EVPN-VPLS
+
+Verify BGP is advertising EVPN SAFI
+
+```bash
+show router bgp summary
+```
+
+### Configure EVPN-VPLS
+
+Replace X in the config with your Router number
+
+```bash
+/configure service vpls "ns-evpn-vpls-1" admin-state enable
+/configure service vpls "ns-evpn-vpls-1" service-id 11X
+/configure service vpls "ns-evpn-vpls-1" customer "1"
+/configure service vpls "ns-evpn-vpls-1" bgp 1 route-distinguisher "64500:11X"
+/configure service vpls "ns-evpn-vpls-1" bgp 1 route-target export "target:64500:11X"
+/configure service vpls "ns-evpn-vpls-1" bgp 1 route-target import "target:64500:11X"
+/configure service vpls "ns-evpn-vpls-1" bgp-evpn evi 11X
+/configure service vpls "ns-evpn-vpls-1" bgp-evpn mpls 1 admin-state enable
+/configure service vpls "ns-evpn-vpls-1" bgp-evpn mpls 1 auto-bind-tunnel resolution filter
+/configure service vpls "ns-evpn-vpls-1" bgp-evpn mpls 1 auto-bind-tunnel resolution-filter sr-isis true
+/configure service vpls "ns-evpn-vpls-1" sap 1/1/c6/1:20 { }
+```
+
+Compare and commit
+
+Verify EVPN-VPLS status
+
+```bash
+show service id 11X base
+```
+
+Check EVPN Type 3 route
+
+```base
+show router bgp routes evpn incl-mcast
+```
+
+### Ping between clients
+
+Login to the A side client using:
+
+ssh root@clientname
+Password is `password`
+
+Ping remote side
+
+```bash
+ping -c 3 172.20.X.20
+```
+
+Verify EVPN Type 2 route on your router:
+
+```bash
+show router bgp routes evpn mac
+```
+
+## Configuring IP-VPN
+
+Verify BGP is advertising VPN-IPv4 SAFI
+
+```bash
+show router bgp summary
+```
+
+### Configure IP-VPN
+
+Replace X in the config with your Router number
+
+```bash
+/configure service vprn "ns-vprn-1" admin-state enable
+/configure service vprn "ns-vprn-1" service-id 12X
+/configure service vprn "ns-vprn-1" customer "1"
+/configure service vprn "ns-vprn-1" autonomous-system 645X
+/configure service vprn "ns-vprn-1" bgp-ipvpn mpls admin-state enable
+/configure service vprn "ns-vprn-1" bgp-ipvpn mpls route-distinguisher "X.X.X.X:645X"
+/configure service vprn "ns-vprn-1" bgp-ipvpn mpls vrf-target import-community "target:645X:12X"
+/configure service vprn "ns-vprn-1" bgp-ipvpn mpls vrf-target export-community "target:645X:12X"
+/configure service vprn "ns-vprn-1" bgp-ipvpn mpls auto-bind-tunnel resolution filter
+/configure service vprn "ns-vprn-1" bgp-ipvpn mpls auto-bind-tunnel resolution-filter sr-isis true
+/configure service vprn "ns-vprn-1" interface "to-ca" ipv4 primary address 172.30.X.1
+/configure service vprn "ns-vprn-1" interface "to-ca" ipv4 primary prefix-length 24
+/configure service vprn "ns-vprn-1" interface "to-ca" { sap 1/1/c6/1:30 }
+```
+
+Compare and commit
+
+Verify IP-VPN service status
+
+```bash
+show service id 12X base
+```
+
+Check VPN-IPv4 routes
+
+```bash
+show router bgp routes vpn-ipv4
+```
+
+### Ping between clients
+
+Login to the A side client using:
+
+ssh root@clientname
+Password is `password`
+
+Ping remote side
+
+```bash
+ping -c 3 172.31.X.10
+```
+
+## General Service show commands
+
+To view list of all services:
+
+```
+show service service-using
+```
+
+To view list of all SAPs:
+
+```
+show service sap-using
+```
+
+To view list of SDPs and their status;
+
+```
+show service sdp
+```
+
+To view list of SDPs binded to a service:
+
+```
+show service sdp-using
+```
+
+To view status of a service:
+
+```
+show service id "ns-vpls-1" base
+```
+
+To view details of a service:
+
+```
+show service id "ns-vpls-1" all | no-more
+```
+
+To view service SAP stats:
+
+```
+show service id "ns-vpls-1" sap "1/1/c6/1:10" stats
+```
+
+## ACL
+
+### Control plane protection
+
+Login to the `PE` router and SSH to your router using the interface IP.
+
+Replace X with your Router number
+
+```bash
+ssh 192.168.X.0
+```
+
+SSH will be successful.
+
+Now login to your router and create the below CPM filter policy to block SSH coming from interface IP.
+
+```bash
+/configure filter match-list ip-prefix-list "Interface-IP" prefix 192.168.0.0/16
+/configure system security cpm-filter default-action accept
+/configure system security cpm-filter ip-filter admin-state enable
+/configure system security cpm-filter ip-filter entry 10 match protocol tcp
+/configure system security cpm-filter ip-filter entry 10 match dst-ip ip-prefix-list ["Interface-IP"]
+/configure system security cpm-filter ip-filter entry 10 match dst-port eq 22
+/configure system security cpm-filter ip-filter entry 10 action drop
+```
+
+Compare and commit
+
+Now from the `PE` router try to SSH again to your router using the Interface IP. SSH should be blocked now.
+
+Replace X with your Router number
+
+```bash
+ssh 192.168.1.0
+```
+
+Verify the filter stats and check if Dropped pkts counter incremented
+
+```bash
+show system security cpm-filter ip-filter entry 10
+```
+
+### Data plane protection
+
+Configure IP filter
+
+```bash
+/configure { filter match-list ip-prefix-list "Cust-IP" prefix 172.31.0.0/16 }
+/configure filter ip-filter "Cust-ACL-ingress" filter-id 55
+/configure filter ip-filter "Cust-ACL-ingress" entry 10 match protocol icmp
+/configure filter ip-filter "Cust-ACL-ingress" entry 10 match dst-ip ip-prefix-list ["Cust-IP"]
+/configure filter ip-filter "Cust-ACL-ingress" entry 10 action accept
+```
+
+Apply the IP filter to the IP-VPN ingress interface
+
+```bash
+/configure service vprn "ns-vprn-1" interface "to-ca" sap 1/1/c6/1:30 ingress filter ip "Cust-ACL-ingress"
+```
+
+Compare and commit
+
+Login to the A side client using:
+
+ssh root@clientname
+Password is `password`
+
+Ping remote side
+
+```bash
+ping 172.31.X.10
+```
+Keep the ping running and check the IP filter stats.
+
+```bash
+show filter ip "Cust-ACL-ingress" entry 10 | match Matches
+```
+
+Change the filter action to drop
+
+```bash
+/configure filter ip-filter "Cust-ACL-ingress" entry 10 action drop
+```
+
+Compare and commit
+
+The ping should stop working now.
+
+Change the policy to accept before proceeding to next section.
+
+```bash
+/configure filter ip-filter "Cust-ACL-ingress" entry 10 action accept
+```
+
+Compare and commit
+
+## QoS
+
+### QoS - Classification
+
+At Service Ingress, Classification is configured in a `sap-ingress` policy.
+
+```
+/configure qos sap-ingress "CE-ingress-QoS" policy-id 11
+/configure qos sap-ingress "CE-ingress-QoS" dscp cs1 fc "af"
+```
+
+The `sap-ingress` policy is applied to the service SAP.
+
+```
+/configure service vprn "ns-vprn-1" interface "to-ca" sap 1/1/c6/1:30 ingress qos sap-ingress policy-name "CE-ingress-QoS"
+```
+
+Compare and commit
+
+### QoS - Queuing
+
+At Service Ingress, Queuing is configured in a `sap-ingress` policy.
+
+```bash
+/configure qos sap-ingress "CE-ingress-QoS" queue 2 rate pir 100
+/configure qos sap-ingress "CE-ingress-QoS" queue 2 rate cir 100
+/configure qos sap-ingress "CE-ingress-QoS" fc "af" queue 2
+/configure qos sap-ingress "CE-ingress-QoS" fc "af" profile in
+```
+
+At Service Egress, Queuing is configured in a `sap-egress` policy.
+
+```bash
+/configure qos sap-egress "CE-egress-QoS" policy-id 12
+/configure qos sap-egress "CE-egress-QoS" queue 3 rate pir 100
+/configure qos sap-egress "CE-egress-QoS" queue 3 rate cir 100
+/configure qos sap-egress "CE-egress-QoS" fc be queue 3
+```
+
+Both `sap-ingress` and `sap-egress` policies are applied under the service SAP.
+
+```
+/configure service vprn "ns-vprn-1" interface "to-ca" sap 1/1/c6/1:30 ingress qos sap-ingress policy-name "CE-ingress-QoS"
+/configure service vprn "ns-vprn-1" interface "to-ca" sap 1/1/c6/1:30 egress qos sap-egress policy-name "CE-egress-QoS"
+```
+
+Compare and commit
+
+Check if classification is working using a ping test from the client.
+
+Login to the A side client using:
+
+ssh root@clientname
+Password is `password`
+
+Ping remote side. Replace X with your Router number.
+
+```bash
+ping 172.31.X.10
+```
+Keep the ping running and check the service SAP stats.
+
+```bash
+show service id "ns-vprn-1" sap "1/1/c6/1:30" stats
+```
+
+The counters for `Ingress Queue 1` should be incrementing as DSCP value is `CS0`.
+
+Stop the ping and clear the counters.
+
+```bash
+clear service statistics sap "1/1/c6/1:30" all
+```
+
+Now, let's do a ping with DSCP value of `CS1` to match our ingress classification policy.
+
+Replace X with your Router number.
+
+```bash
+ping -Q 34 172.31.X.10
+```
+
+Keep the ping running and check the service SAP stats.
+
+```bash
+show service id "ns-vprn-1" sap "1/1/c6/1:30" stats
+```
+
+Now the counters for Ingress Queue 2 should be incrementing as DSCP `CS1` is mapped to Queue 2.
+
+
+### QoS - Scheduling
+
+The example shows a simple port-based scheduler that can be applied to schedule traffic out of a network facing port. SR OS also supports Hierarchical schedulers and Slope policies.
+
+Similar policies can also be applied under a `sap-egress` policy to schedule multiple traffic types at Service egress.
+
+```bash
+/configure qos port-scheduler-policy "simple-scheduler" max-rate 100000000
+/configure qos port-scheduler-policy "simple-scheduler" level 1 rate pir 90
+/configure qos port-scheduler-policy "simple-scheduler" level 1 rate cir 10
+/configure qos port-scheduler-policy "simple-scheduler" level 6 rate pir max
+/configure qos port-scheduler-policy "simple-scheduler" level 6 rate cir max
+/configure qos port-scheduler-policy "simple-scheduler" level 7 rate pir max
+/configure qos port-scheduler-policy "simple-scheduler" level 7 rate cir max
+/configure qos port-scheduler-policy "simple-scheduler" level 8 rate pir max
+/configure qos port-scheduler-policy "simple-scheduler" level 8 rate cir max
+```
+
+The port based scheduler policy is applied to the physical port.
+
+```
+/configure port 1/1/c6/1 ethernet egress port-scheduler-policy policy-name "simple-scheduler"
+```
+
+Compare and commit
+
+### Qos - Remarking
+
+At Service Egress, remarking is configured in the `sap-egress` policy.
+
+```bash
+/configure qos sap-egress "CE-egress-QoS" fc be dscp in-profile cs4
+/configure qos sap-egress "CE-egress-QoS" fc be dscp out-profile cs4
+/configure qos sap-egress "CE-egress-QoS" fc af dscp in-profile cs4
+/configure qos sap-egress "CE-egress-QoS" fc af dscp out-profile cs4
+```
+
+The `sap-egress` policy is applied under the service SAP context.
+
+```bash
+/configure service vprn "ns-vprn-1" interface "to-ca" sap 1/1/c6/1:30 egress qos sap-egress policy-name "CE-egress-QoS"
+```
+
+Compare and commit
+
+The ICMP ping responses coming in on the A side client should now have DSCP value of `CS4`.
