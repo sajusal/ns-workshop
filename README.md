@@ -2,7 +2,7 @@
 
 ## Topology
 
-![image](topo.png)
+![image](day3-topo.png)
 
 ## MD-CLI Command Reference
 
