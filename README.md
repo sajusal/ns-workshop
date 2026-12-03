@@ -695,7 +695,7 @@ show service id "ns-vpls-1" base
 To view details of a service:
 
 ```
-show service id "ns-vpls-1" all
+show service id "ns-vpls-1" all | no-more
 ```
 
 To view service SAP stats:
