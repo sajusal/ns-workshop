@@ -447,6 +447,28 @@ Commit
 
 </details>
 
+## Pre-Checks
+
+Before starting to configure services, check the following.
+
+Verify ISIS adjacency is UP:
+
+```bash
+show router isis adjacency
+```
+
+Verify BGP session is UP for EVPN and VPN-IPv4 SAFI
+
+```bash
+show router bgp summary
+```
+
+Verify SR-ISIS tunnels are UP
+
+```bash
+show router tunnel-table
+```
+
 ## Configuring VPLS
 
 ### Configure client facing port
