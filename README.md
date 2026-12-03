@@ -713,7 +713,7 @@ Login to the `PE` router and SSH to your router using the interface IP.
 Replace X with your Router number
 
 ```bash
-ssh 192.168.1.0
+ssh 192.168.X.0
 ```
 
 SSH will be successful.
@@ -738,6 +738,12 @@ Replace X with your Router number
 
 ```bash
 ssh 192.168.1.0
+```
+
+Verify the filter stats and check if Dropped pkts counter incremented
+
+```bash
+show system security cpm-filter ip-filter entry 10
 ```
 
 ### Data plane protection
@@ -801,6 +807,7 @@ Compare and commit
 At Service Ingress, Classification is configured in a `sap-ingress` policy.
 
 ```
+/configure qos sap-ingress "CE-ingress-QoS" policy-id 11
 /configure qos sap-ingress "CE-ingress-QoS" dscp cs1 fc "af"
 ```
 
@@ -817,7 +824,6 @@ Compare and commit
 At Service Ingress, Queuing is configured in a `sap-ingress` policy.
 
 ```bash
-/configure qos sap-ingress "CE-ingress-QoS" policy-id 11
 /configure qos sap-ingress "CE-ingress-QoS" queue 2 rate pir 100
 /configure qos sap-ingress "CE-ingress-QoS" queue 2 rate cir 100
 /configure qos sap-ingress "CE-ingress-QoS" fc "af" queue 2
@@ -833,14 +839,14 @@ At Service Egress, Queuing is configured in a `sap-egress` policy.
 /configure qos sap-egress "CE-egress-QoS" fc be queue 3
 ```
 
-Compare and commit
-
 Both `sap-ingress` and `sap-egress` policies are applied under the service SAP.
 
 ```
 /configure service vprn "ns-vprn-1" interface "to-ca" sap 1/1/c6/1:30 ingress qos sap-ingress policy-name "CE-ingress-QoS"
 /configure service vprn "ns-vprn-1" interface "to-ca" sap 1/1/c6/1:30 egress qos sap-egress policy-name "CE-egress-QoS"
 ```
+
+Compare and commit
 
 Check if classification is working using a ping test from the client.
 
@@ -849,7 +855,7 @@ Login to the A side client using:
 ssh root@clientname
 Password is `password`
 
-Ping remote side
+Ping remote side. Replace X with your Router number.
 
 ```bash
 ping 172.31.X.10
@@ -870,8 +876,10 @@ clear service statistics sap "1/1/c6/1:30" all
 
 Now, let's do a ping with DSCP value of `CS1` to match our ingress classification policy.
 
+Replace X with your Router number.
+
 ```bash
-ping -Q 34 172.31.1.10
+ping -Q 34 172.31.X.10
 ```
 
 Keep the ping running and check the service SAP stats.
