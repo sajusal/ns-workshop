@@ -524,7 +524,7 @@ Compare and commit
 Check VPLS status:
 
 ```bash
-show service id X0X base
+show service id 10X base
 ```
 
 ### Ping between clients
