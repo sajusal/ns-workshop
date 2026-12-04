@@ -678,7 +678,7 @@ Now from the `PE` router try to SSH again to your router using the Interface IP.
 Replace X with your Router number
 
 ```bash
-ssh 192.168.1.0
+ssh 192.168.X.0
 ```
 
 Verify the filter stats and check if Dropped pkts counter incremented
