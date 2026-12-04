@@ -571,7 +571,7 @@ Replace X in the config with your Router number
 /configure service vprn "ns-vprn-1" bgp-ipvpn mpls auto-bind-tunnel resolution-filter sr-isis true
 /configure service vprn "ns-vprn-1" interface "to-ca" ipv4 primary address 172.30.X.1
 /configure service vprn "ns-vprn-1" interface "to-ca" ipv4 primary prefix-length 24
-/configure service vprn "ns-vprn-1" interface "to-ca" { sap 1/1/c6/1:30 }
+/configure service vprn "ns-vprn-1" interface "to-ca"  sap 1/1/c6/1:30
 ```
 
 Compare and commit
@@ -692,7 +692,7 @@ show system security cpm-filter ip-filter entry 10
 Configure IP filter
 
 ```bash
-/configure { filter match-list ip-prefix-list "Cust-IP" prefix 172.31.0.0/16 }
+/configure filter match-list ip-prefix-list "Cust-IP" prefix 172.31.0.0/16
 /configure filter ip-filter "Cust-ACL-ingress" filter-id 55
 /configure filter ip-filter "Cust-ACL-ingress" entry 10 match protocol icmp
 /configure filter ip-filter "Cust-ACL-ingress" entry 10 match dst-ip ip-prefix-list ["Cust-IP"]
