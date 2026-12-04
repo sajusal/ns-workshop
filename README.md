@@ -615,18 +615,6 @@ To view list of all SAPs:
 show service sap-using
 ```
 
-To view list of SDPs and their status;
-
-```
-show service sdp
-```
-
-To view list of SDPs binded to a service:
-
-```
-show service sdp-using
-```
-
 To view status of a service:
 
 ```
