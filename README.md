@@ -469,7 +469,13 @@ Verify SR-ISIS tunnels are UP
 show router tunnel-table
 ```
 
-## Configuring VPLS
+## Configuring EVPN-VPLS
+
+Verify BGP is advertising EVPN SAFI
+
+```bash
+show router bgp summary
+```
 
 ### Configure client facing port
 
@@ -487,71 +493,6 @@ Check port status:
 
 ```bash
 show port
-```
-
-### Configure SDP
-
-Replace X in SDP ID with your Router number
-
-```bash
-/configure router "Base" ldp admin-state enable
-/configure router "Base" ldp interface-parameters interface "to-pe" ipv4 admin-state enable
-/configure service sdp X admin-state enable delivery-type mpls sr-isis true far-end ip-address 100.100.100.100
-```
-
-Compare and commit
-
-Check SDP status:
-
-```bash
-show service sdp
-```
-
-### Configure VPLS
-
-Replace X in the config with your Router number
-
-```bash
-/configure service vpls "ns-vpls-1" admin-state enable
-/configure service vpls "ns-vpls-1" service-id 10X
-/configure service vpls "ns-vpls-1" customer "1"
-/configure service vpls "ns-vpls-1" spoke-sdp X:10X
-/configure service vpls "ns-vpls-1" sap 1/1/c6/1:10
-```
-
-Compare and commit
-
-Check VPLS status:
-
-```bash
-show service id 10X base
-```
-
-### Ping between clients
-
-Login to the A side client using:
-
-ssh root@clientname
-Password is `password`
-
-Ping remote side
-
-```bash
-ping -c 3 172.10.X.20
-```
-
-Verify the MAC table for the VPLS:
-
-```bash
-show service id 10X fdb detail
-```
-
-## Configuring EVPN-VPLS
-
-Verify BGP is advertising EVPN SAFI
-
-```bash
-show router bgp summary
 ```
 
 ### Configure EVPN-VPLS
